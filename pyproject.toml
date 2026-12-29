@@ -1,0 +1,137 @@
+[project]
+name = "lol-matchmaking"
+version = "0.1.0"
+description = "Simulate 5v5 League of Legends matchmaking with role-aware team balancing."
+readme = "README.md"
+authors = [
+    { name = "Jan-Eric Nitschke", email = "janeric.nitschke@tngtech.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1.5.3",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+    "docs",
+    "doc",
+    "*.html",
+]
+
+# Same as Black.
+line-length = 88
+
+# Assume Python 3.14.
+target-version = "py314"
+
+[tool.ruff.lint]
+# Enable pycodestyle (`E`) and Pyflakes (`F`) codes by default.
+select = ["ALL"]
+# COM messes with black
+# PTH is too much work, will enable when it can autofix
+# Same for FA
+ignore = [
+    # Due to formatter conflict
+    "W191",
+    "E111",
+    "E114",
+    "E117",
+    "D206",
+    "D300",
+    "Q000",
+    "Q001",
+    "Q002",
+    "Q003",
+    "COM812",
+    "COM819",
+    "ISC002",
+    "C901",   # Do not like
+    "FA100",  # I do not like the import
+    "PERF",   # Too many false positives
+    "CPY001",
+    "D",      # Docstrings are not enforced
+    "DOC",    # Docstrings are not enforced
+]
+# ignore = ["ANN101", "COM", "FA", "PTH", "C901", "PERF"]
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["E402", "F401"]
+
+[tool.ruff.lint.pylint]
+max-args = 10
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+[tool.pyrefly]
+project-includes     = ["src"]
+preset               = "strict"
+infer-with-first-use = true
+
+[tool.pyrefly.errors]
+implicit-abstract-class     = "error"
+missing-source              = "error"
+not-required-key-access     = "error"
+open-unpacking              = "error"
+unannotated-return          = "error"
+deprecated                  = "error"
+division-by-zero            = "error"
+implicit-import             = "error"
+invalid-decorator           = "error"
+non-exhaustive-match        = "error"
+redundant-cast              = "error"
+redundant-condition         = "error"
+unnecessary-comparison      = "error"
+unnecessary-type-conversion = "error"
+unreachable                 = "error"
+# unreachable-match-case = "error"
+name-mismatch            = "error"
+non-convergent-recursion = "error"
+unresolvable-dunder-all  = "error"
+untyped-import           = "error"
+variance-mismatch        = "error"
+# See reportUninitializedInstanceVariable in pyright
+implicitly-defined-attribute = "ignore"
+# https://github.com/facebook/pyrefly/issues/3950
+implicit-any-lambda = false
