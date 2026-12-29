@@ -4,10 +4,15 @@ version = "0.1.0"
 description = "Simulate 5v5 League of Legends matchmaking with role-aware team balancing."
 readme = "README.md"
 authors = [
-    { name = "Jan-Eric Nitschke", email = "janeric.nitschke@tngtech.com" }
+    { name = "Jan-Eric Nitschke", email = "janericnitschke@gmail.com" }
+]
+maintainers = [
+    { name = "Jan-Eric Nitschke", email = "janericnitschke@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
@@ -15,6 +20,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "pre-commit>=4.7.0",
     "pyrefly>=1.5.3",
     "ruff>=0.17.8",
 ]

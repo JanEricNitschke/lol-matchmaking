@@ -1,0 +1,33 @@
+exclude: '^\.venv/'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: check-ast
+      - id: check-builtin-literals
+  - repo: https://github.com/charliermarsh/ruff-pre-commit
+    rev: v0.17.0
+    hooks:
+      - id: ruff-check
+        args:
+          - "--fix"
+          - "--exit-non-zero-on-fix"
+      - id: ruff-format
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.51.1
+    hooks:
+      - id: typos
+  - repo: local
+    hooks:
+      - id: pyrefly
+        name: pyrefly
+        entry: pyrefly check
+        language: system
+        types: [python]
+        pass_filenames: false

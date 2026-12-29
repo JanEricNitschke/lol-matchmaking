@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "avg_secondaries_per_match": 0.9,
+    "avg_autofills_per_match": 0.1,
+    "game_duration_minutes": 30.0
+  },
+  "role_preferences": {
+    "top": {
+      "jungle": 4.25,
+      "mid": 6.5,
+      "adc": 5.0,
+      "support": 4.25
+    },
+    "jungle": {
+      "top": 4.1,
+      "mid": 5.33,
+      "adc": 4.1,
+      "support": 3.48
+    },
+    "mid": {
+      "top": 7.01,
+      "jungle": 5.97,
+      "adc": 7.03,
+      "support": 5.97
+    },
+    "adc": {
+      "top": 5.0,
+      "jungle": 4.25,
+      "mid": 6.5,
+      "support": 4.25
+    },
+    "support": {
+      "top": 4.1,
+      "jungle": 3.48,
+      "mid": 5.33,
+      "adc": 4.1
+    }
+  }
+}
