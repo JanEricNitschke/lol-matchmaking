@@ -1,16 +1,16 @@
 """Role preference distributions for the matchmaking model."""
 
 import math
-from typing import Annotated, Self
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
+from pydantic import BaseModel, ConfigDict, RootModel, model_validator
 
-from lol_matchmaking.domain import Role, RoleProfile
-
-Percent = Annotated[
-    float,
-    Field(strict=True, ge=0.0, le=100.0, allow_inf_nan=False),
-]
+from lol_matchmaking.domain import (
+    Percent,
+    Role,
+    RoleProfile,
+    ensure_percent_total,
+)
 
 
 class ProfileShare(BaseModel):
@@ -53,9 +53,7 @@ class RolePreferenceDistribution(RootModel[dict[Role, dict[Role, Percent]]]):
         total = math.fsum(
             value for row in preferences.values() for value in row.values()
         )
-        if not math.isclose(total, 100.0, rel_tol=0.0, abs_tol=1e-6):
-            msg = f"Role preference percentages must sum to 100, got {total:g}"
-            raise ValueError(msg)
+        ensure_percent_total(total, "Role preference")
         return self
 
     def profiles(self) -> tuple[ProfileShare, ...]:

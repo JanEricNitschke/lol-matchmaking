@@ -1,9 +1,29 @@
 """Core domain types for the League of Legends matchmaking model."""
 
+import math
 from enum import StrEnum
-from typing import Final, Self
+from typing import Annotated, Final, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Percent = Annotated[
+    float,
+    Field(strict=True, ge=0.0, le=100.0, allow_inf_nan=False),
+]
+PERCENT_TOTAL: Final[float] = 100.0
+PERCENT_TOTAL_TOLERANCE: Final[float] = 1e-6
+
+
+def ensure_percent_total(total: float, subject: str) -> None:
+    """Raise if percentages do not sum to 100 within tolerance."""
+    if not math.isclose(
+        total,
+        PERCENT_TOTAL,
+        rel_tol=0.0,
+        abs_tol=PERCENT_TOTAL_TOLERANCE,
+    ):
+        msg = f"{subject} percentages must sum to 100, got {total!r}"
+        raise ValueError(msg)
 
 
 class Role(StrEnum):
