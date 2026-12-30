@@ -16,6 +16,10 @@ QueueMinutes = Annotated[
     float,
     Field(strict=True, ge=0.0, allow_inf_nan=False),
 ]
+NonnegativeRate = Annotated[
+    float,
+    Field(strict=True, ge=0.0, allow_inf_nan=False),
+]
 
 
 class AssignedRoleShares(BaseModel):
@@ -54,6 +58,8 @@ class SimulationResult(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     overall_average_queue_minutes: QueueMinutes
+    average_secondaries_per_match: NonnegativeRate
+    average_autofills_per_match: NonnegativeRate
     profiles: tuple[ProfileResult, ...]
 
     @model_validator(mode="after")

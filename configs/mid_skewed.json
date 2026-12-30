@@ -1,0 +1,55 @@
+{
+  "rules": {
+    "avg_secondaries_per_match": 0.9,
+    "avg_autofills_per_match": 0.1,
+    "game_duration_minutes": 30.0,
+    "overall_queue_time_tolerance_minutes": 1.0
+  },
+  "role_preferences": {
+    "top": {
+      "primary_percent": 15.0,
+      "secondaries": {
+        "jungle": 22.0,
+        "mid": 30.666667,
+        "adc": 25.333333,
+        "support": 22.0
+      }
+    },
+    "jungle": {
+      "primary_percent": 12.0,
+      "secondaries": {
+        "top": 25.0,
+        "mid": 30.833333,
+        "adc": 24.166667,
+        "support": 20.0
+      }
+    },
+    "mid": {
+      "primary_percent": 40.0,
+      "secondaries": {
+        "top": 26.25,
+        "jungle": 22.5,
+        "adc": 27.5,
+        "support": 23.75
+      }
+    },
+    "adc": {
+      "primary_percent": 19.0,
+      "secondaries": {
+        "top": 25.263158,
+        "jungle": 20.526316,
+        "mid": 32.631579,
+        "support": 21.578947
+      }
+    },
+    "support": {
+      "primary_percent": 14.0,
+      "secondaries": {
+        "top": 24.285714,
+        "jungle": 20.0,
+        "mid": 31.428572,
+        "adc": 24.285714
+      }
+    }
+  }
+}

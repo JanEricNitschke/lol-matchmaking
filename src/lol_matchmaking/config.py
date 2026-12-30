@@ -19,6 +19,11 @@ class MatchmakingRules(BaseModel):
     avg_secondaries_per_match: float = Field(strict=True, ge=0.0, allow_inf_nan=False)
     avg_autofills_per_match: float = Field(strict=True, ge=0.0, allow_inf_nan=False)
     game_duration_minutes: float = Field(strict=True, gt=0.0, allow_inf_nan=False)
+    overall_queue_time_tolerance_minutes: float = Field(
+        strict=True,
+        ge=0.0,
+        allow_inf_nan=False,
+    )
 
     @model_validator(mode="after")
     def _validate_off_role_budget(self) -> Self:

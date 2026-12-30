@@ -1,7 +1,7 @@
 [project]
 name = "lol-matchmaking"
 version = "0.1.0"
-description = "Simulate 5v5 League of Legends matchmaking with role-aware team balancing."
+description = "Model League of Legends queue times from role preferences and off-role caps."
 readme = "README.md"
 authors = [
     { name = "Jan-Eric Nitschke", email = "janericnitschke@gmail.com" }
@@ -11,8 +11,13 @@ maintainers = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
+    "scipy>=1.18.1",
 ]
+
+[project.scripts]
+lol-matchmaking = "lol_matchmaking.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
@@ -23,6 +28,7 @@ dev = [
     "pre-commit>=4.7.0",
     "pyrefly>=1.5.3",
     "ruff>=0.17.8",
+    "scipy-stubs>=1.18.1.1",
 ]
 
 [tool.uv]
@@ -96,6 +102,7 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["E402", "F401"]
+"src/lol_matchmaking/main.py" = ["T201"]
 
 [tool.ruff.lint.pylint]
 max-args = 10
