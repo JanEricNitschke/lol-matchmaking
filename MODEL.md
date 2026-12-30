@@ -340,6 +340,17 @@ and `S(z) / G(z)`, not absolute rates. The optimization uses four stages:
 4. **Queue time again:** keep the tolerance band and both minimal off-role
    share bounds, then minimize `F(z)` again. This prevents unused tolerance from
    appearing as unnecessary extra queue time.
+5. **Secondary smoothing:** hold every profile play fraction `u_j` and the total
+   autofill rate fixed at their Stage 4 values, so every profile queue time and
+   the overall queue time stay unchanged. Then minimize the concentration of
+   secondary assignments across profiles:
+   $$
+   \sum_j \left(w_j z_{j,\text{secondary}}\right)^2
+   $$
+   This spreads secondary assignments across profiles within the secondary cap.
+   Spreading can use more total secondary assignments than the sparse minimum,
+   but never changes queue times or autofill usage. If this tie-break solver
+   fails, the Stage 4 assignment is kept.
 
 Autofill carries higher priority than secondary within the allowed queue-time
 band. Tightening `T` to zero gives the strict lexicographic order
@@ -350,8 +361,10 @@ lowest queue time compatible with those shares.
 Example with the current config and `T = 1` minute: the unconstrained queue-time
 optimum has zero queue wait; using the 1-minute tolerance reduces off-role
 shares to the minimum needed for role balance, reaching an average queue time
-of `1.0` minute with autofill eliminated and secondary assignments reduced
-accordingly. With a much larger tolerance, the off-role shares reach their
+of `1.0` minute with autofill eliminated. Stage 5 then spreads the secondary
+assignments across more profiles without changing any queue time; this uses
+more secondary assignments than the sparse minimum while staying below the
+configured cap. With a much larger tolerance, the off-role shares reach their
 minimum before the full tolerance is consumed, and Stage 4 keeps the resulting
 queue time below the tolerance limit.
 
@@ -468,6 +481,10 @@ and Jungle/Support wait `0` minutes. The general optimization model with
   population-weighted average queue time used to minimize autofill share and
   then secondary share; queue time is minimized again afterwards subject to
   those minimal off-role shares.
+- The final secondary-smoothing tie-break preserves queue times and autofill
+  usage while spreading secondary assignments across profiles within the
+  secondary cap; it may increase total secondary usage relative to the sparse
+  minimum.
 - Autofill assigns roles outside the profile's primary and secondary roles.
 - Model scope: role preferences, role assignment, caps, and queueing times.
 - When multiple optimal assignment matrices produce the same profile play

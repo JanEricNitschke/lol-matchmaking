@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browser-based steady-state League of Legends matchmaking queue-time model."
+    />
+    <title>LoL Matchmaking Queue Model</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <div>
+          <h1>LoL Matchmaking Queue Model</h1>
+          <p class="subtitle">
+            Steady-state role allocation and queue-time simulation. Runs entirely in your browser.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="run-button" type="button">Run</button>
+        </div>
+      </header>
+
+      <div id="status-bar" class="status-bar" role="status" aria-live="polite">
+        Initializing solver...
+      </div>
+
+      <main class="layout">
+        <section class="panel config-panel" aria-labelledby="config-heading">
+          <h2 id="config-heading">Configuration</h2>
+          <div id="validation-errors" class="validation-errors" hidden></div>
+
+          <h3>Rules</h3>
+          <div id="rules-inputs" class="rules-grid"></div>
+
+          <h3>Primary role percentages</h3>
+          <p class="hint">Overall share of players choosing each primary role. Must sum to 100%.</p>
+          <div id="primary-inputs" class="primary-grid"></div>
+
+          <h3>Relative secondary percentages</h3>
+          <p class="hint">
+            Each row is relative to its primary role and must sum to 100%. The joint profile
+            percentage is primary × secondary / 100.
+          </p>
+          <div id="secondary-inputs" class="secondary-table-wrap"></div>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <div id="result-error" class="validation-errors" hidden></div>
+          <div id="results-placeholder" class="placeholder">
+            Run the model to see queue times and role assignments.
+          </div>
+          <div id="results-content" hidden>
+            <div id="summary-cards" class="summary-grid"></div>
+            <div class="table-wrap">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Primary</th>
+                    <th scope="col">Secondary</th>
+                    <th scope="col" class="numeric">Population %</th>
+                    <th scope="col" class="numeric">Queue min</th>
+                    <th scope="col" class="numeric">Top %</th>
+                    <th scope="col" class="numeric">Jungle %</th>
+                    <th scope="col" class="numeric">Mid %</th>
+                    <th scope="col" class="numeric">ADC %</th>
+                    <th scope="col" class="numeric">Support %</th>
+                  </tr>
+                </thead>
+                <tbody id="result-body"></tbody>
+                <tfoot id="result-footer"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        Solver runs locally with Python, NumPy, SciPy, and Pydantic via Pyodide. First run downloads
+        the runtime; subsequent runs are cached by your browser.
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

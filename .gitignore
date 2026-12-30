@@ -11,3 +11,9 @@ wheels/
 
 # Editor workspace files
 *code-workspace
+
+# Frontend
+web/node_modules/
+web/dist/
+web/public/py/
+web/public/configs/

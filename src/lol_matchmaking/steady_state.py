@@ -47,6 +47,9 @@ Within an allowed average queue-time tolerance above that optimum, two
 lexicographic stages minimize the off-role shares ``A(z) / G(z)`` and then
 ``S(z) / G(z)``.  A final stage minimizes queue time again subject to the
 minimal off-role shares, so unused tolerance does not become extra waiting.
+A final smoothing stage keeps every profile's play fraction and the autofill
+rate fixed while spreading secondary assignments across profiles, which leaves
+all queue times unchanged.
 
 The problem is solved using SciPy:
 
@@ -60,6 +63,8 @@ The problem is solved using SciPy:
    minimum autofill share, using the same fallback.
 5. SLSQP minimizes queue time again while holding both off-role shares at
    their minimal levels.
+6. SLSQP smooths secondary assignment rates across profiles while keeping all
+   profile play fractions and the autofill rate fixed.
 
 See ``MODEL.md`` for the full derivation and worked examples.
 """
@@ -843,12 +848,64 @@ def _solve_lexicographic_program(
         *secondary_constraints,
         secondary_limit_constraint,
     )
-    return _run_slsqp(
+    final_values = _run_slsqp(
         queue_time_objective,
         queue_time_gradient,
         secondary_result,
         final_constraints,
     )
+    try:
+        return _smooth_secondary_assignments(
+            system,
+            final_values,
+            autofill_coefficients,
+        )
+    except OptimizationConvergenceError:
+        return final_values
+
+
+def _smooth_secondary_assignments(
+    system: _System,
+    values: FloatVector,
+    autofill_coefficients: FloatVector,
+) -> FloatVector:
+    """Spread secondary rates across profiles without changing queue times."""
+    secondary_rate_coefficients = np.array(
+        [
+            system.weights[variable.profile_index]
+            if variable.outcome is AssignmentOutcome.SECONDARY
+            else 0.0
+            for variable in system.variables
+        ],
+        dtype=np.float64,
+    )
+    if float(np.dot(secondary_rate_coefficients, values)) <= _SHARE_TOLERANCE:
+        return values
+    play_fractions = np.minimum(
+        _profile_play_fractions(values, system.profile_indices),
+        _MAX_PLAY_FRACTION,
+    )
+    autofill_rate = float(np.dot(autofill_coefficients, values))
+    fixed_matrix = np.vstack(
+        [
+            system.profile_play_fraction_matrix,
+            autofill_coefficients.reshape(1, -1),
+        ]
+    )
+    fixed_rhs = np.concatenate([play_fractions, np.array([autofill_rate])])
+    constraints: tuple[LinearConstraint | NonlinearConstraint, ...] = (
+        *_linear_constraints(system),
+        LinearConstraint(fixed_matrix, fixed_rhs, fixed_rhs),
+    )
+
+    def objective(current: FloatVector) -> float:
+        rates = secondary_rate_coefficients * current
+        return float(np.dot(rates, rates))
+
+    def gradient(current: FloatVector) -> FloatVector:
+        return 2.0 * secondary_rate_coefficients * secondary_rate_coefficients * current
+
+    return _run_slsqp(objective, gradient, values, constraints)
 
 
 def _role_share_percentages(

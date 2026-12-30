@@ -1,0 +1,18 @@
+{
+  "name": "lol-matchmaking-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.ts",
+    "dev": "npm run prepare-assets && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run prepare-assets && npm run typecheck && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
