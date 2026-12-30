@@ -57,7 +57,6 @@ export interface SimulationResult {
 export interface SolveRequest {
   type: "solve";
   requestId: number;
-  baseUrl: string;
   config: SimulationConfig;
 }
 

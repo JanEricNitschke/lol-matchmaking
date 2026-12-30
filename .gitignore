@@ -15,5 +15,5 @@ wheels/
 # Frontend
 web/node_modules/
 web/dist/
-web/public/py/
-web/public/configs/
+web/public/
+web/src/generated/

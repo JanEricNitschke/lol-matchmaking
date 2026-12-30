@@ -14,18 +14,23 @@
       <header class="app-header">
         <div>
           <h1>LoL Matchmaking Queue Model</h1>
-          <p class="subtitle">
-            Steady-state role allocation and queue-time simulation. Runs entirely in your browser.
-          </p>
         </div>
         <div class="header-actions">
           <button id="run-button" type="button">Run</button>
         </div>
       </header>
 
-      <div id="status-bar" class="status-bar" role="status" aria-live="polite">
-        Initializing solver...
-      </div>
+      <details class="panel about-panel">
+        <summary>About this model</summary>
+        <p>
+          This is a simplified steady-state model for estimating role-assignment queue times from
+          players' primary/secondary role preferences and limits on off-role assignments. Real
+          League of Legends matchmaking takes many more factors into account, including MMR and
+          rank, region, time of day, party size, dodge and autofill-protection effects, and detailed
+          role-parity rules. This model is a tool for understanding role-preference and off-role
+          trade-offs.
+        </p>
+      </details>
 
       <main class="layout">
         <section class="panel config-panel" aria-labelledby="config-heading">
@@ -33,22 +38,37 @@
           <div id="validation-errors" class="validation-errors" hidden></div>
 
           <h3>Rules</h3>
+          <details class="help-details">
+            <summary>How the rules work</summary>
+            <p class="hint">
+              Caps are maximum average numbers of players per match assigned through secondary or
+              autofill roles. A value of 1 means one such assignment per match on average: every
+              match has one, or every second match has two, and so on.
+            </p>
+          </details>
           <div id="rules-inputs" class="rules-grid"></div>
 
           <h3>Primary role percentages</h3>
-          <p class="hint">Overall share of players choosing each primary role. Must sum to 100%.</p>
+          <p class="hint">
+            Overall share of all players who choose each role as their primary role. Must sum to
+            100%. For example, Top 20 means 20% of players are Top-primary.
+          </p>
           <div id="primary-inputs" class="primary-grid"></div>
 
           <h3>Relative secondary percentages</h3>
           <p class="hint">
-            Each row is relative to its primary role and must sum to 100%. The joint profile
-            percentage is primary × secondary / 100.
+            Within each primary row, how those players split their secondary choice. Each row must
+            sum to 100% relative to its primary role. The resulting joint share of all players is
+            primary × secondary / 100; every joint pair must be at least 0.1%.
           </p>
           <div id="secondary-inputs" class="secondary-table-wrap"></div>
         </section>
 
         <section class="panel results-panel" aria-labelledby="results-heading">
-          <h2 id="results-heading">Results</h2>
+          <div class="results-header">
+            <h2 id="results-heading">Results</h2>
+            <span id="result-status" class="result-status" role="status" aria-live="polite" hidden></span>
+          </div>
           <div id="result-error" class="validation-errors" hidden></div>
           <div id="results-placeholder" class="placeholder">
             Run the model to see queue times and role assignments.
@@ -78,10 +98,6 @@
         </section>
       </main>
 
-      <footer class="footer">
-        Solver runs locally with Python, NumPy, SciPy, and Pydantic via Pyodide. First run downloads
-        the runtime; subsequent runs are cached by your browser.
-      </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

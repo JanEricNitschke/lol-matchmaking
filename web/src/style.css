@@ -68,11 +68,51 @@ h3 {
   letter-spacing: 0.05em;
 }
 
-.subtitle,
 .hint {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.about-panel {
+  margin-bottom: 18px;
+}
+
+.about-panel summary,
+.help-details summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.about-panel summary {
+  font-size: 1.05rem;
+}
+
+.about-panel p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.help-details {
+  margin: 0 0 10px;
+}
+
+.help-details summary {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.help-details .hint {
+  margin-top: 6px;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .header-actions {
@@ -123,16 +163,6 @@ button:disabled {
   opacity: 0.5;
 }
 
-.status-bar {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(410px, 0.9fr) minmax(0, 1.3fr);
@@ -147,6 +177,24 @@ button:disabled {
   border-radius: 12px;
   background: var(--panel);
   box-shadow: var(--shadow);
+}
+
+.results-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.results-header h2 {
+  margin: 0;
+}
+
+.result-status {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
 }
 
 .validation-errors {
@@ -314,13 +362,6 @@ button:disabled {
   color: var(--muted);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
-}
-
-.footer {
-  margin-top: 16px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-align: center;
 }
 
 @media (max-width: 1100px) {

@@ -32,34 +32,28 @@ const RULE_FIELDS: readonly RuleField[] = [
   {
     key: "avg_secondaries_per_match",
     label: "Max secondaries / match",
-    hint: "Maximum average secondary assignments per match.",
+    hint: "Max avg players per match assigned to their secondary role.",
     min: "0",
   },
   {
     key: "avg_autofills_per_match",
     label: "Max autofills / match",
-    hint: "Maximum average autofill assignments per match.",
+    hint: "Max avg players per match assigned outside primary and secondary.",
     min: "0",
   },
   {
     key: "game_duration_minutes",
     label: "Game duration (min)",
-    hint: "Length of one game-duration in minutes.",
+    hint: "Length of one game, used to convert waiting time into minutes.",
     min: "0",
   },
   {
     key: "overall_queue_time_tolerance_minutes",
     label: "Queue-time tolerance (min)",
-    hint: "Queue-time increase allowed to reduce off-role assignments.",
+    hint: "Allowed rise in average queue time to reduce off-role usage; 0 = pure queue-time priority.",
     min: "0",
   },
 ];
-
-const appBaseUrl = (() => {
-  const url = new URL(import.meta.env.BASE_URL, window.location.href);
-  if (!url.pathname.endsWith("/")) url.pathname += "/";
-  return url.href;
-})();
 
 function getElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -68,9 +62,9 @@ function getElement<T extends HTMLElement>(id: string): T {
 }
 
 const runButton = getElement<HTMLButtonElement>("run-button");
-const statusBar = getElement<HTMLDivElement>("status-bar");
 const validationErrors = getElement<HTMLDivElement>("validation-errors");
 const resultError = getElement<HTMLDivElement>("result-error");
+const resultStatus = getElement<HTMLSpanElement>("result-status");
 const resultsPlaceholder = getElement<HTMLDivElement>("results-placeholder");
 const resultsContent = getElement<HTMLDivElement>("results-content");
 const rulesInputs = getElement<HTMLDivElement>("rules-inputs");
@@ -191,8 +185,12 @@ function renderRules(): void {
     input.min = field.min;
     input.addEventListener("input", handleInput);
 
+    const hint = document.createElement("small");
+    hint.className = "field-hint";
+    hint.textContent = field.hint;
+
     ruleInputMap.set(field.key, input);
-    label.append(text, input);
+    label.append(text, input, hint);
     rulesInputs.append(label);
   }
 }
@@ -442,8 +440,9 @@ function showResultError(message: string): void {
   resultError.textContent = message;
 }
 
-function setStatus(message: string): void {
-  statusBar.textContent = message;
+function setResultStatus(message: string): void {
+  resultStatus.hidden = false;
+  resultStatus.textContent = message;
 }
 
 function requestSolve(): void {
@@ -452,12 +451,12 @@ function requestSolve(): void {
   const requestId = ++latestRequestId;
   busy = true;
   runButton.disabled = true;
+  runButton.textContent = "Running...";
   clearResultError();
-  setStatus("Starting browser solver...");
+  setResultStatus("Starting solver...");
   worker.postMessage({
     type: "solve",
     requestId,
-    baseUrl: appBaseUrl,
     config: configFromState(state),
   });
 }
@@ -466,33 +465,41 @@ worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
   const message = event.data;
   if (message.requestId !== latestRequestId) return;
   if (message.type === "status") {
-    setStatus(message.message);
+    setResultStatus(message.message);
+    if (message.message.startsWith("Loading")) {
+      runButton.textContent = "Loading...";
+    } else if (message.message.startsWith("Solving")) {
+      runButton.textContent = "Solving...";
+    }
     return;
   }
   if (message.type === "result") {
     busy = false;
+    runButton.textContent = "Run";
     clearResultError();
     renderResult(message.result);
-    setStatus("Solved.");
+    setResultStatus("Solved.");
     updateValidation();
     return;
   }
   busy = false;
+  runButton.textContent = "Run";
   resultsPlaceholder.hidden = false;
   resultsPlaceholder.textContent = "Solver failed. Check the error above and run again.";
   resultsContent.hidden = true;
   showResultError(`Solver error: ${message.message}`);
-  setStatus("Solver error.");
+  setResultStatus("Error.");
   updateValidation();
 };
 
 worker.onerror = (event: ErrorEvent) => {
   busy = false;
+  runButton.textContent = "Run";
   resultsPlaceholder.hidden = false;
   resultsPlaceholder.textContent = "Solver failed. Check the error above and run again.";
   resultsContent.hidden = true;
   showResultError(`Worker error: ${event.message}`);
-  setStatus("Worker error.");
+  setResultStatus("Error.");
   updateValidation();
 };
 
